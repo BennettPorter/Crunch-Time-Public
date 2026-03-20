@@ -1,0 +1,20 @@
+
+Filters for course topic and level
+
+
+Home Screen:
+ - Posts Generating for each user
+ - post databse
+ - filters for Posts
+ - add post button
+ - create a post Screen
+
+ Search Screen:
+    Filters for the most popular majors
+    Course level addition (1,000 - 4,000)
+    update the home screen from the updates
+
+profile screen:
+    - edit profile
+    - change username
+    - forgot password functionality
