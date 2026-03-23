@@ -5,8 +5,9 @@ import SearchScreen from "@/app/Search";
 import { Auth } from "@/Firebaseconfig";
 import { onAuthStateChanged, User } from "firebase/auth";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
-import { BottomNavigation, PaperProvider } from "react-native-paper";
+import { View } from "react-native";
+import { ActivityIndicator, BottomNavigation, PaperProvider } from "react-native-paper";
+import { umlTheme } from "./colorTheme";
 
 
 export default function AuthGate () {
@@ -18,9 +19,9 @@ export default function AuthGate () {
   
 
     const [routes] = useState ([
-        { key: 'home', title: 'Home', focusedIcon: 'home', unfocusedIcon: 'home-outline', testID: 'HomeScreen' },
-        { key: 'search', title: 'Search', focusedIcon: 'magnify', unfocusedIcon: 'magnify', testID: 'SearchScreen' },
-        { key: 'profile', title: 'Profile', focusedIcon: 'account', unfocusedIcon: 'account-outline', testID: 'ProfileScreen' },
+        { key: 'home', title: 'Sessions', testID: 'HomeScreen', focusedIcon: 'book-open-page-variant', unfocusedIcon: 'book-open-page-variant'},
+        { key: 'search', title: 'Filter', focusedIcon: 'filter', unfocusedIcon: 'filter', testID: 'SearchScreen' },
+        { key: 'profile', title: 'Profile', focusedIcon: 'account-circle', unfocusedIcon: 'account-circle', testID: 'ProfileScreen' },
 
     ]);
 
@@ -36,17 +37,17 @@ export default function AuthGate () {
 
   }, []);
 
-  if (loading) {
-    return (
-      <View style={{flex:1, justifyContent:"center", alignItems:"center"}}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
+  // if (loading) {
+  //   return (
+  //     <View style={{flex:1, justifyContent:"center", alignItems:"center"}}>
+  //       <ActivityIndicator size="large" />
+  //     </View>
+  //   );
+  // }
 
-  if (!user) {
-    return <LoginScreen/>;
-  }
+  // if (!user) {
+  //   return <LoginScreen/>;
+  // }
     
     const renderScene = BottomNavigation.SceneMap({
     home: () => <HomeScreen />,
@@ -56,12 +57,23 @@ export default function AuthGate () {
     
     
     return (
-    <PaperProvider>
-      <BottomNavigation
-        navigationState={{ index, routes }}
-        onIndexChange={setIndex}
-        renderScene={renderScene}
-      />
+    <PaperProvider theme={umlTheme}>
+      
+      {loading ? (
+        <View style={{ flex:1, justifyContent:"center", alignItems:"center" }}>
+          <ActivityIndicator size="large" />
+        </View>
+      ) : !user ? (
+        <LoginScreen />
+      ) : (
+        <BottomNavigation
+          navigationState={{ index, routes }}
+          onIndexChange={setIndex}
+          renderScene={renderScene}
+          barStyle={{backgroundColor: umlTheme.colors.primary}}
+        />
+      )}
+
     </PaperProvider>
   );
 }

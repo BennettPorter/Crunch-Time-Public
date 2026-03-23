@@ -1,8 +1,9 @@
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Button, TextInput } from "react-native-paper";
 import { Auth } from "../Firebaseconfig";
+
 
 
 export default function LoginScreen() {
@@ -10,6 +11,8 @@ export default function LoginScreen() {
 
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [displayName, setDisplayName] = useState<string>("");
+  const auth = getAuth();
 
   const login = async () => {
     console.log('button pressed');
@@ -18,6 +21,7 @@ export default function LoginScreen() {
       await signInWithEmailAndPassword(Auth, email, password);
       createAlert('Signed in!');
     } catch (error: any) {
+      
       if (error.code === "auth/user-not-found" || error.code === "auth/invalid-credential") {
         try {
             console.log('trying new account creations');
@@ -54,7 +58,8 @@ const createAlert = (alert_msg: string) => {
     <View style={styles.container}>
       <TextInput placeholder="Email" onChangeText={setEmail} />
       <TextInput placeholder="Password" onChangeText={setPassword} secureTextEntry />
-      <Button dark={true} mode="contained" onPress={login}>Login/Sing Up</Button>
+      <TextInput placeholder="Display Name" onChangeText={setDisplayName}/>
+      <Button mode="contained" onPress={login}>Login/Sing Up</Button>
     </View>
   );
 }
