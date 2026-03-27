@@ -1,11 +1,27 @@
 import { Auth } from '@/Firebaseconfig';
+import { C_Subject } from '@/constants/filters';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Avatar, Card, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Avatar, Card, Chip, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
 
 export default function ProfileScreen() {
   const theme = useTheme();
   const user = Auth.currentUser;
+
+  const filters = Object.keys(C_Subject).filter((v) => isNaN(Number(v)));
+
+  const [checkedFilters, setCheckedFilters] = React.useState<Record<string, boolean>>(
+    () =>
+      filters.reduce((acc, key) => {
+        acc[key] = false;
+        return acc;
+      }, {} as Record<string, boolean>)
+  );
+
+  const toggleFilter = (key: string) => {
+    setCheckedFilters(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
 
   return (
     <Surface style={styles.container}>
@@ -54,7 +70,31 @@ export default function ProfileScreen() {
           />
         </Card.Content>
       </Card>
+
+      {/* Checkboxes */}
+      
+      <Card style={styles.card} mode="elevated">
+        <ScrollView style={[{backgroundColor: theme.colors.surface}]} horizontal={true}>
+          {filters.map((key, index) => (
+            <List.Item
+              key={key}
+              title={""}
+              left={props => (
+                <Chip
+                  children = {key}
+                  selected ={checkedFilters[key] ? true : false}
+                  onPress={() => toggleFilter(key)}
+                />
+              )}
+            />
+          ))}
+        </ScrollView>
+      </Card>
+
     </Surface>
+
+    
+    
   );
 }
 

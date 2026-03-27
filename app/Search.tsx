@@ -9,7 +9,7 @@ export default function SearchScreen() {
       <Text style={styles.title}>Search</Text>
       <TextInput
         style={styles.searchInput}
-        placeholder="Enter search term..."
+        placeholder="Enter search item..."
         placeholderTextColor="#999"
         value={searchQuery}
         onChangeText={setSearchQuery}
