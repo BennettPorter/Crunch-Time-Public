@@ -2,6 +2,8 @@ import { child, get, ref } from "firebase/database";
 import * as React from 'react';
 import { Text, View } from 'react-native';
 import { db } from '../Firebaseconfig';
+//import { Button } from "react-native-paper";
+import PostCard from '../components/postcard';
 
 class Post {
   date: string;
@@ -52,8 +54,17 @@ export default function HomeScreen() {
   })();
     return (
         <View>
-                <Text style={{ color: 'white', marginTop: 50 }}>Search results will appear here</Text>
-              </View>
+          <Text style={{ color: 'white', marginTop: 50 }}>Search results will appear here</Text>
+          <PostCard
+            field="COMP"
+            level={4631}
+            location="Lydon Library"
+            date="3/27/26"
+            time="12:00pm"
+            user="Thomas Fitzpatrick"
+            desc="We need to do this thing!!!"
+          />
+        </View>
     );
 }
 
