@@ -40,31 +40,43 @@ export class Post {
 
 
 export default function HomeScreen() {
-  //const reference = ref(db, '/posts');
   let to_parse: string;
-  (async () => {
+  const [post_list, setPostList] = React.useState<Post[]>([]);
+  React.useEffect(() => {
+  const fetchPosts = async () => {
     to_parse = await readData('/');
     const json = JSON.parse(JSON.stringify(to_parse));
-    let post_list: Post[] = [];
+    const newPosts: Post[] = [];
+
     Object.entries(json).forEach((post: any) => {
-    const new_json = JSON.parse(JSON.stringify(post[1]));
-    post_list.push(new Post(new_json.date, new_json.desc, new_json.field, new_json.filters, new_json.level, new_json.location, 
-      new_json.maybe, new_json.no, new_json.post_id, new_json.time, new_json.user, new_json.yes));
+      const new_json = JSON.parse(JSON.stringify(post[1]));
+
+      newPosts.push(
+        new Post(new_json.date, new_json.desc, new_json.field, new_json.filters, new_json.level, new_json.location, 
+          new_json.maybe, new_json.no, new_json.post_id, new_json.time, new_json.user, new_json.yes
+        )
+      );
     });
-    console.log(post_list);
-  })();
+    setPostList(newPosts);
+  };
+
+  fetchPosts();
+}, []);
     return (
         <View>
           <AppBarWithPost/>
-          <PostCard
-            field="COMP"
-            level={4631}
-            location="Lydon Library"
-            date="3/27/26"
-            time="12:00pm"
-            user="Thomas Fitzpatrick"
-            desc="We need to do this thing!!!"
-          />
+          {post_list.map(post => (
+            <PostCard
+              key={post.post_id} // Unique key for each element
+              field={post.field}
+              level={post.level}
+              location={post.location}
+              date={post.date}
+              time={post.time}
+              user={post.user}
+              desc={post.desc}
+            />
+          ))}
         </View>
     );
 }
