@@ -1,11 +1,12 @@
 import { child, get, ref } from "firebase/database";
 import * as React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { db } from '../Firebaseconfig';
 //import { Button } from "react-native-paper";
 import PostCard from '../components/postcard';
+import AppBarWithPost from './../components/topBar';
 
-class Post {
+export class Post {
   date: string;
   desc: string;
   field: string;
@@ -54,7 +55,7 @@ export default function HomeScreen() {
   })();
     return (
         <View>
-          <Text style={{ color: 'white', marginTop: 50 }}>Search results will appear here</Text>
+          <AppBarWithPost/>
           <PostCard
             field="COMP"
             level={4631}
