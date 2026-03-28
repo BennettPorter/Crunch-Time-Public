@@ -1,12 +1,17 @@
+import { getAuth } from "@firebase/auth";
+import { push, ref } from "firebase/database";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { Appbar, Button, Divider, Modal, Portal, TextInput } from "react-native-paper";
-
-
+import { db } from "../Firebaseconfig";
 export default function AppBarWithPost() {
   const [visible, setVisible] = useState(false);
 
   // state for each constructor field
+  const auth = getAuth();
+  const currentUser = auth.currentUser;
+  const username = currentUser?.displayName || currentUser?.email || "Anonymous";
+
   const [date, setDate] = useState("");
   const [desc, setDesc] = useState("");
   const [field, setField] = useState("");
@@ -17,32 +22,60 @@ export default function AppBarWithPost() {
   const [no, setNo] = useState("");
   const [postId, setPostId] = useState("");
   const [time, setTime] = useState("");
-  const [user, setUser] = useState("");
+  // const [user, setUser] = useState("");
   const [yes, setYes] = useState("");
 
   const showModal = () => setVisible(true);
   const hideModal = () => setVisible(false);
 
-  const handlePost = () => {
+  
+  
+
+    
+  
+
+  const handlePost = async () => {
+  try {
+
     const post = {
       date,
       desc,
       field,
-      filters: filters.split(","), // convert to array
+      filters: filters.split(",").map(f => f.trim()),
       level: Number(level),
       location,
       maybe: Number(maybe),
       no: Number(no),
-      post_id: Number(postId),
       time,
-      user,
+      user: username,
       yes: Number(yes),
+      createdAt: Date.now(),
     };
 
-    console.log(post);
+    // "posts" node in realtime database
+    await push(ref(db, "posts"), post);
+
+    console.log("Post uploaded to Realtime DB!");
 
     hideModal();
-  };
+
+    // clear inputs
+    setDate("");
+    setDesc("");
+    setField("");
+    setFilters("");
+    setLevel("");
+    setLocation("");
+    setMaybe("");
+    setNo("");
+    setPostId("");
+    setTime("");
+    setYes("");
+
+  } catch (error) {
+    console.error("Error uploading post:", error);
+  }
+};
 
   return (
     <>
@@ -59,15 +92,9 @@ export default function AppBarWithPost() {
             <TextInput label="Date" value={date} onChangeText={setDate} style={styles.input} />
             <TextInput label="Description" value={desc} onChangeText={setDesc} multiline style={styles.input} />
             <TextInput label="Field" value={field} onChangeText={setField} style={styles.input} />
-            <TextInput label="Filters (comma separated)" value={filters} onChangeText={setFilters} style={styles.input} />
             <TextInput label="Level" value={level} onChangeText={setLevel} keyboardType="numeric" style={styles.input} />
             <TextInput label="Location" value={location} onChangeText={setLocation} style={styles.input} />
-            <TextInput label="Maybe" value={maybe} onChangeText={setMaybe} keyboardType="numeric" style={styles.input} />
-            <TextInput label="No" value={no} onChangeText={setNo} keyboardType="numeric" style={styles.input} />
-            <TextInput label="Post ID" value={postId} onChangeText={setPostId} keyboardType="numeric" style={styles.input} />
             <TextInput label="Time" value={time} onChangeText={setTime} style={styles.input} />
-            <TextInput label="User" value={user} onChangeText={setUser} style={styles.input} />
-            <TextInput label="Yes" value={yes} onChangeText={setYes} keyboardType="numeric" style={styles.input} />
 
             <Divider style={{ marginVertical: 10 }} />
 
@@ -95,6 +122,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     maxHeight: "90%", // important for scroll
   },
+
   input: {
     marginBottom: 10,
   },

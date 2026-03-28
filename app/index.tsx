@@ -1,9 +1,9 @@
-import { child, get, ref } from "firebase/database";
+import { getAuth } from "@firebase/auth";
+import { onValue, ref } from "firebase/database";
 import * as React from 'react';
-import { View } from 'react-native';
-import { db } from '../Firebaseconfig';
-//import { Button } from "react-native-paper";
+import { FlatList } from 'react-native';
 import PostCard from '../components/postcard';
+import { db } from '../Firebaseconfig';
 import AppBarWithPost from './../components/topBar';
 
 export class Post {
@@ -15,14 +15,25 @@ export class Post {
   location: string;
   maybe: number;
   no: number;
-  post_id: number;
+  post_id: string; 
   time: string;
   user: string;
   yes: number;
 
-  constructor(date: string, desc: string, field: string, filters: string[],
-    level: number, location: string, maybe: number, no: number, post_id: number, 
-    time: string, user: string, yes: number) {
+  constructor(
+    date: string,
+    desc: string,
+    field: string,
+    filters: string[],
+    level: number,
+    location: string,
+    maybe: number,
+    no: number,
+    post_id: string, 
+    time: string,
+    user: string,
+    yes: number
+  ) {
     this.date = date;
     this.desc = desc;
     this.field = field;
@@ -38,63 +49,73 @@ export class Post {
   }
 }
 
-
 export default function HomeScreen() {
-  let to_parse: string;
   const [post_list, setPostList] = React.useState<Post[]>([]);
+
+  const auth = getAuth();
+  const currentUser = auth.currentUser;
+  const username = currentUser?.displayName || currentUser?.email || "Anonymous";
+
   React.useEffect(() => {
-  const fetchPosts = async () => {
-    to_parse = await readData('/');
-    const json = JSON.parse(JSON.stringify(to_parse));
-    const newPosts: Post[] = [];
+    const dbRef = ref(db, "posts");
 
-    Object.entries(json).forEach((post: any) => {
-      const new_json = JSON.parse(JSON.stringify(post[1]));
+    const unsubscribe = onValue(dbRef, (snapshot) => {
+      const data = snapshot.val();
 
-      newPosts.push(
-        new Post(new_json.date, new_json.desc, new_json.field, new_json.filters, new_json.level, new_json.location, 
-          new_json.maybe, new_json.no, new_json.post_id, new_json.time, new_json.user, new_json.yes
-        )
-      );
+      if (!data) {
+        setPostList([]);
+        return;
+      }
+
+      const newPosts: Post[] = [];
+
+      Object.entries(data).forEach(([key, value]: any) => {
+        // FILTER POSTS OUT AND IN HERE
+        // ALL THAT IS FILTERED OUT IS THE CURRENT USERS POST
+        // TODO PASS IN THE FILTERS AND DISPLAY THE POSTS BASED ON THAT
+        if (value.user === username) return;
+
+        newPosts.push(
+          new Post(
+            value.date,
+            value.desc,
+            value.field,
+            value.filters,
+            value.level,
+            value.location,
+            value.maybe,
+            value.no,
+            key,
+            value.time,
+            value.user,
+            value.yes
+          )
+        );
+      });
+
+      setPostList(newPosts);
     });
-    setPostList(newPosts);
-  };
 
-  fetchPosts();
-}, []);
-    return (
-        <View>
-          <AppBarWithPost/>
-          {post_list.map(post => (
-            <PostCard
-              key={post.post_id} // Unique key for each element
-              field={post.field}
-              level={post.level}
-              location={post.location}
-              date={post.date}
-              time={post.time}
-              user={post.user}
-              desc={post.desc}
+    return () => unsubscribe();
+  }, []);
+
+  return (
+    
+
+      <FlatList
+        data =  {post_list}
+        keyExtractor={(item) => item.post_id}
+        ListHeaderComponent={<AppBarWithPost/>}
+        renderItem={({item}) => (
+          <PostCard
+            field={item.field}
+            level={item.level}
+            location={item.location}
+            date={item.date}
+            time={item.time}
+            user={item.user}
+            desc={item.desc}
             />
-          ))}
-        </View>
-    );
-}
-
-async function readData(path : string) {
-  try {
-    const dbRef = ref(db);
-    const snapshot = await get(child(dbRef, path));
-
-    if (snapshot.exists()) {
-      console.log("Data retrieved:", snapshot.val());
-      return snapshot.val() as string;
-    } else {
-      console.log("No data available at path:", path);
-      return "rip";
-    }
-  } catch (error) {
-    console.error("Error reading data:", error);
-    return "rip";
-  }
+        )}/>
+  );
 }
