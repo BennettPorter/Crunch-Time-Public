@@ -7,7 +7,6 @@ import { db } from "../Firebaseconfig";
 export default function AppBarWithPost() {
   const [visible, setVisible] = useState(false);
 
-  // state for each constructor field
   const auth = getAuth();
   const currentUser = auth.currentUser;
   const username = currentUser?.displayName || currentUser?.email || "Anonymous";
@@ -22,7 +21,6 @@ export default function AppBarWithPost() {
   const [no, setNo] = useState("");
   const [postId, setPostId] = useState("");
   const [time, setTime] = useState("");
-  // const [user, setUser] = useState("");
   const [yes, setYes] = useState("");
 
   const showModal = () => setVisible(true);
