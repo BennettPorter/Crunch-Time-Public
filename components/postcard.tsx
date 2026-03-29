@@ -1,5 +1,7 @@
+import { ref, update } from "firebase/database";
 import * as React from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { db } from "../Firebaseconfig";
 import { PostCardInterface, Status } from "../types";
 import Button from "./button";
 
@@ -32,7 +34,7 @@ const PostCard = ({post, currentUser, setPost}:PostCardInterface)=>{
 
     const tempUserList = post.userList || [];
 
-    function updateStatus(currentUser: string, newStatus: Status) {
+    const updateStatus = async (currentUser: string, newStatus: Status) => {
         let updatedList;
 
         const existing = tempUserList.find(row => row.name === currentUser);
@@ -48,11 +50,14 @@ const PostCard = ({post, currentUser, setPost}:PostCardInterface)=>{
         }
 
         // call setPost with the full post object, keeping other fields unchanged
-        setPost({
-            ...post,
-            userList: updatedList,
-        });
-    }
+        try {
+            await update(ref(db, `posts/${post.post_id}`), {
+                userList: updatedList,
+            });
+        } catch (error) {
+            console.error("Error updating userList:", error);
+        }
+    };
 
     const yesCount = tempUserList.filter(row => row.status === "yes").length;
     const maybeCount = tempUserList.filter(row => row.status === "maybe").length;
