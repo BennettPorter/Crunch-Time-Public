@@ -1,3 +1,5 @@
+import { Post } from "./app/index";
+
 export type Status = "yes" | "maybe" | "no"
 
 export type ReactRow = {name: string; status: Status};
@@ -13,13 +15,7 @@ export interface ButtonInterface {
 }
 
 export interface PostCardInterface {
-    field: string;
-    level: number;
-    location: string;
-    date: string;
-    time: string;
-    user: string;
-    desc: string;
-    userList: ReactList;
+    post: Post;
     currentUser: string;
+    setPost: (updatedPost: Post) => void;
 }

@@ -79,23 +79,21 @@ export default function HomeScreen() {
         // TODO PASS IN THE FILTERS AND DISPLAY THE POSTS BASED ON THAT
         if (value.user === username) return;
 
-        newPosts.push(
-          new Post(
-            value.date,
-            value.desc,
-            value.field,
-            value.filters,
-            value.level,
-            value.location,
-            value.maybe,
-            value.no,
-            key,
-            value.time,
-            value.user,
-            value.yes,
-            value.userList
-          )
-        );
+        newPosts.push(new Post(
+          value.date,
+          value.desc,
+          value.field,
+          value.filters,
+          value.level,
+          value.location,
+          value.maybe,
+          value.no,
+          key,
+          value.time,
+          value.user,
+          value.yes,
+          value.userList
+        ));
       });
 
       setPostList(newPosts);
@@ -108,20 +106,20 @@ export default function HomeScreen() {
     
 
       <FlatList
-        data =  {post_list}
+        data = {post_list}
         keyExtractor={(item) => item.post_id}
         ListHeaderComponent={<AppBarWithPost/>}
-        renderItem={({item}) => (
+        renderItem={({item, index}) => (
           <PostCard
-            field={item.field}
-            level={item.level}
-            location={item.location}
-            date={item.date}
-            time={item.time}
-            user={item.user}
-            desc={item.desc}
-            userList={item.userList}
+            post={item}
             currentUser={username}
+            setPost={(updatedPost: Post) =>
+            setPostList(prev => {
+              const newPosts = [...prev];
+              newPosts[index] = updatedPost; // replace the updated post
+              return newPosts;
+              })
+            }
             />
         )}/>
   );

@@ -1,10 +1,9 @@
 import * as React from "react";
-import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { PostCardInterface, ReactRow, Status } from "../types";
+import { PostCardInterface, Status } from "../types";
 import Button from "./button";
 
-const PostCard = ({field, level, location, date, time, user, desc, currentUser}:PostCardInterface)=>{
+const PostCard = ({post, currentUser, setPost}:PostCardInterface)=>{
     const styles = StyleSheet.create({
         card: {
             borderWidth: 3,
@@ -31,31 +30,33 @@ const PostCard = ({field, level, location, date, time, user, desc, currentUser}:
         }
     });
 
-    const [userList, setUserList] = useState<ReactRow[]>([]);
+    const tempUserList = post.userList || [];
 
     function updateStatus(currentUser: string, newStatus: Status) {
-        setUserList(prev => {
-        const existing = prev.find(row => row.name === currentUser);
+        let updatedList;
+
+        const existing = tempUserList.find(row => row.name === currentUser);
 
         if (!existing) {
-            return [...prev, { name: currentUser, status: newStatus }];
+            updatedList = [...tempUserList, { name: currentUser, status: newStatus }];
+        } else if (existing.status === newStatus) {
+            updatedList = tempUserList.filter(row => row.name !== currentUser);
+        } else {
+            updatedList = tempUserList.map(row =>
+            row.name === currentUser ? { ...row, status: newStatus } : row
+            );
         }
 
-        if (existing.status === newStatus) {
-            return prev.filter(row => row.name !== currentUser);
-        }
-
-        return prev.map(row =>
-            row.name === currentUser
-            ? { ...row, status: newStatus }
-            : row
-        );
+        // call setPost with the full post object, keeping other fields unchanged
+        setPost({
+            ...post,
+            userList: updatedList,
         });
     }
 
-    const yesCount = userList.filter(row => row.status === "yes").length;
-    const maybeCount = userList.filter(row => row.status === "maybe").length;
-    const noCount = userList.filter(row => row.status === "no").length;
+    const yesCount = tempUserList.filter(row => row.status === "yes").length;
+    const maybeCount = tempUserList.filter(row => row.status === "maybe").length;
+    const noCount = tempUserList.filter(row => row.status === "no").length;
 
     var yesDisplay = "Yes " + yesCount;
     var maybeDisplay = "Maybe " + maybeCount;
@@ -65,10 +66,10 @@ const PostCard = ({field, level, location, date, time, user, desc, currentUser}:
         <View style={styles.card}>
             <View style={styles.textColumn}>
                 <Text style={styles.title}>
-                    {field} {level} {location} {date} {time}
+                    {post.field} {post.level} {post.location} {post.date} {post.time}
                 </Text>
-                <Text style={styles.subtitle}>{user}</Text>
-                <Text style={styles.label}>{desc}</Text>
+                <Text style={styles.subtitle}>{post.user}</Text>
+                <Text style={styles.label}>{post.desc}</Text>
             </View>
 
             <View style={styles.buttonRow}>
