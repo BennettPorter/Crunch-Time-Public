@@ -4,6 +4,7 @@ import * as React from 'react';
 import { FlatList } from 'react-native';
 import PostCard from '../components/postcard';
 import { db } from '../Firebaseconfig';
+import { ReactList } from '../types';
 import AppBarWithPost from './../components/topBar';
 
 export class Post {
@@ -19,6 +20,7 @@ export class Post {
   time: string;
   user: string;
   yes: number;
+  userList: ReactList;
 
   constructor(
     date: string,
@@ -32,7 +34,8 @@ export class Post {
     post_id: string, 
     time: string,
     user: string,
-    yes: number
+    yes: number,
+    userList: ReactList
   ) {
     this.date = date;
     this.desc = desc;
@@ -46,6 +49,7 @@ export class Post {
     this.time = time;
     this.user = user;
     this.yes = yes;
+    this.userList = userList;
   }
 }
 
@@ -88,7 +92,8 @@ export default function HomeScreen() {
             key,
             value.time,
             value.user,
-            value.yes
+            value.yes,
+            value.userList
           )
         );
       });
@@ -115,6 +120,8 @@ export default function HomeScreen() {
             time={item.time}
             user={item.user}
             desc={item.desc}
+            userList={item.userList}
+            currentUser={username}
             />
         )}/>
   );

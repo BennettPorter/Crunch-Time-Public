@@ -1,9 +1,10 @@
 import * as React from "react";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { PostCardInterface } from "../types";
+import { PostCardInterface, ReactRow, Status } from "../types";
 import Button from "./button";
 
-const PostCard = ({field, level, location, date, time, user, desc}:PostCardInterface)=>{
+const PostCard = ({field, level, location, date, time, user, desc, currentUser}:PostCardInterface)=>{
     const styles = StyleSheet.create({
         card: {
             borderWidth: 3,
@@ -30,6 +31,36 @@ const PostCard = ({field, level, location, date, time, user, desc}:PostCardInter
         }
     });
 
+    const [userList, setUserList] = useState<ReactRow[]>([]);
+
+    function updateStatus(currentUser: string, newStatus: Status) {
+        setUserList(prev => {
+        const existing = prev.find(row => row.name === currentUser);
+
+        if (!existing) {
+            return [...prev, { name: currentUser, status: newStatus }];
+        }
+
+        if (existing.status === newStatus) {
+            return prev.filter(row => row.name !== currentUser);
+        }
+
+        return prev.map(row =>
+            row.name === currentUser
+            ? { ...row, status: newStatus }
+            : row
+        );
+        });
+    }
+
+    const yesCount = userList.filter(row => row.status === "yes").length;
+    const maybeCount = userList.filter(row => row.status === "maybe").length;
+    const noCount = userList.filter(row => row.status === "no").length;
+
+    var yesDisplay = "Yes " + yesCount;
+    var maybeDisplay = "Maybe " + maybeCount;
+    var noDisplay = "No " + noCount;
+
     return (
         <View style={styles.card}>
             <View style={styles.textColumn}>
@@ -41,9 +72,21 @@ const PostCard = ({field, level, location, date, time, user, desc}:PostCardInter
             </View>
 
             <View style={styles.buttonRow}>
-                <Button text="Yes" status="yes" href="#" count={0}/>
-                <Button text="Maybe" status="maybe" href="#" count={0}/>
-                <Button text="No" status="no" href="#" count={0}/>
+                <Button text={yesDisplay}
+                        status="yes" 
+                        href="#" 
+                        onPress={() => updateStatus(currentUser, "yes")}>
+                </Button>
+                <Button text={maybeDisplay}
+                        status="maybe" 
+                        href="#" 
+                        onPress={() => updateStatus(currentUser, "maybe")}>
+                </Button>
+                <Button text={noDisplay}
+                        status="no" 
+                        href="#" 
+                        onPress={() => updateStatus(currentUser, "no")}>
+                </Button>
             </View>
         </View>
     )
