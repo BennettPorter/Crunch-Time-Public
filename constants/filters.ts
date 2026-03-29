@@ -1,3 +1,7 @@
+/*
+ * These are the list of course subjects that are used for this project, along with the associated course examples that are associated with the classes.
+*/
+
 
 export enum C_Subject { 
     COMP = "COMP", 

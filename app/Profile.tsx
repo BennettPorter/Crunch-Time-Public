@@ -1,24 +1,25 @@
 import { Auth } from '@/Firebaseconfig';
 import { C_Subject } from '@/constants/filters';
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { Avatar, Card, Chip, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
 
 export default function ProfileScreen() {
+  type SubjectKey = keyof typeof C_Subject;
+
   const theme = useTheme();
   const user = Auth.currentUser;
+  const filters = Object.keys(C_Subject) as SubjectKey[];
 
-  const filters = Object.keys(C_Subject).filter((v) => isNaN(Number(v)));
-
-  const [checkedFilters, setCheckedFilters] = React.useState<Record<string, boolean>>(
+  const [checkedFilters, setCheckedFilters] = React.useState<Record<SubjectKey, boolean>>(
     () =>
       filters.reduce((acc, key) => {
         acc[key] = false;
         return acc;
-      }, {} as Record<string, boolean>)
+      }, {} as Record<SubjectKey, boolean>)
   );
 
-  const toggleFilter = (key: string) => {
+  const toggleFilter = (key: SubjectKey) => {
     setCheckedFilters(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
@@ -74,21 +75,18 @@ export default function ProfileScreen() {
       {/* Checkboxes */}
       
       <Card style={styles.card} mode="elevated">
-        <ScrollView style={[{backgroundColor: theme.colors.surface}]} horizontal={true}>
-          {filters.map((key, index) => (
-            <List.Item
-              key={key}
-              title={""}
-              left={props => (
-                <Chip
-                  children = {key}
-                  selected ={checkedFilters[key] ? true : false}
-                  onPress={() => toggleFilter(key)}
-                />
-              )}
+        <FlatList
+          data={filters}
+          keyExtractor={(item) => item}
+          horizontal = {true}
+          renderItem={({ item }) => (
+            <Chip
+                children = {item}
+                selected ={checkedFilters[item] ? true : false}
+                onPress={() => toggleFilter(item)}
             />
-          ))}
-        </ScrollView>
+          )}
+        />
       </Card>
 
     </Surface>
@@ -122,3 +120,21 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
 });
+
+{/* 
+        {filters.map((key, index) => (
+            
+            <List.Item
+              key={key}
+              title={""}
+              left={props => (
+                <Chip
+                  children = {key}
+                  selected ={checkedFilters[key] ? true : false}
+                  onPress={() => toggleFilter(key)}
+                />
+              )}
+            /> 
+            
+        ))}
+        */}
