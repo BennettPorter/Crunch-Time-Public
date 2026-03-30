@@ -1,9 +1,11 @@
+
 import { getAuth } from "@firebase/auth";
 import { onValue, ref } from "firebase/database";
+import { doc, onSnapshot } from "firebase/firestore";
 import * as React from 'react';
 import { FlatList } from 'react-native';
 import PostCard from '../components/postcard';
-import { db } from '../Firebaseconfig';
+import { db, firestore } from '../Firebaseconfig';
 import AppBarWithPost from './../components/topBar';
 
 export class Post {
@@ -50,11 +52,41 @@ export class Post {
 }
 
 export default function HomeScreen() {
-  const [post_list, setPostList] = React.useState<Post[]>([]);
+  const [post_list, setPostList] = React.useState<Record<string, any>>({});
+  const [checkedFilters, setCheckedFilters] = React.useState<Record<string, boolean>>({});
 
   const auth = getAuth();
   const currentUser = auth.currentUser;
   const username = currentUser?.displayName || currentUser?.email || "Anonymous";
+
+  React.useEffect(() => {
+    if (!currentUser) {
+      setCheckedFilters({});
+      return;
+    }
+
+    const userRef = doc(firestore, "users", currentUser.uid);
+    const unsubscribe = onSnapshot(
+      userRef,
+      (snap) => {
+        if (snap.exists()) {
+          console.log("Filters loaded:", snap.data()?.course_filters);
+          setCheckedFilters(snap.data()?.course_filters ?? {});
+        } else {
+          console.log("No user doc, setting empty filters");
+          setCheckedFilters({});
+        }
+      },
+      (error) => {
+        console.error("Snapshot error:", error);
+      }
+    );
+
+    return () => {
+      console.log("Unsubscribing from user snapshot");
+      unsubscribe();
+    };
+  }, [currentUser?.uid]);
 
   React.useEffect(() => {
     const dbRef = ref(db, "posts");
@@ -63,47 +95,50 @@ export default function HomeScreen() {
       const data = snapshot.val();
 
       if (!data) {
-        setPostList([]);
+        setPostList({});
         return;
       }
 
-      const newPosts: Post[] = [];
-
-      Object.entries(data).forEach(([key, value]: any) => {
-        // FILTER POSTS OUT AND IN HERE
-        // ALL THAT IS FILTERED OUT IS THE CURRENT USERS POST
-        // TODO PASS IN THE FILTERS AND DISPLAY THE POSTS BASED ON THAT
-        if (value.user === username) return;
-
-        newPosts.push(
-          new Post(
-            value.date,
-            value.desc,
-            value.field,
-            value.filters,
-            value.level,
-            value.location,
-            value.maybe,
-            value.no,
-            key,
-            value.time,
-            value.user,
-            value.yes
-          )
-        );
+      setPostList(data);
       });
 
-      setPostList(newPosts);
-    });
-
-    return () => unsubscribe();
+      return () => unsubscribe();
   }, []);
+const postList = React.useMemo(() => {
+  const newPosts: Post[] = [];
+
+      Object.entries(post_list).forEach(([key, value]: [string, any]) => {
+        
+        if (value.user === username) return;
+
+        if (checkedFilters[value.field] === true) {
+          newPosts.push(
+            new Post(
+              value.date,
+              value.desc,
+              value.field,
+              value.filters,
+              value.level,
+              value.location,
+              value.maybe,
+              value.no,
+              key,
+              value.time,
+              value.user,
+              value.yes
+            )
+          );
+        }
+      });
+    console.log("Filtered posts count:", newPosts.length, "Filters:", checkedFilters);  // Debug
+  return newPosts;
+}, [post_list, checkedFilters, username]); 
 
   return (
     
 
       <FlatList
-        data =  {post_list}
+        data =  {postList}
         keyExtractor={(item) => item.post_id}
         ListHeaderComponent={<AppBarWithPost/>}
         renderItem={({item}) => (

@@ -1,29 +1,30 @@
-import { C_Subject } from '@/constants/filters';
-import { Auth, app } from '@/Firebaseconfig';
-import { doc, getFirestore, onSnapshot, setDoc } from "firebase/firestore";
+import { C_Subject, SubjectKey } from '@/constants/filters';
+import { Auth, firestore } from '@/Firebaseconfig';
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Avatar, Card, Chip, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
 
 export default function ProfileScreen() {
-  type SubjectKey = keyof typeof C_Subject;
+  
 
   const theme = useTheme();
   const user = Auth.currentUser;
   
   const filters = Object.keys(C_Subject) as SubjectKey[];
 
-  const firestore = getFirestore(app);
-  if (user) {
-    const userRef = doc(firestore, "users", user.uid);
+  React.useEffect(() => {
+    if (!user) return;
 
+    const userRef = doc(firestore, "users", user.uid);
     const unsubscribeDoc = onSnapshot(userRef, (snap) => {
-        if (snap.exists()) {
+      if (snap.exists()) {
         const data = snap.data();
         setCheckedFilters(data.course_filters ?? {});
       }
-      });
-    }
+    });
+    return () => unsubscribeDoc();
+  });
 
   const [checkedFilters, setCheckedFilters] = React.useState<Record<SubjectKey, boolean>>(
     () =>
