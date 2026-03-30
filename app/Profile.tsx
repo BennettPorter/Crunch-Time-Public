@@ -1,5 +1,6 @@
-import { Auth } from '@/Firebaseconfig';
 import { C_Subject } from '@/constants/filters';
+import { Auth, app } from '@/Firebaseconfig';
+import { doc, getFirestore, onSnapshot, setDoc } from "firebase/firestore";
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Avatar, Card, Chip, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
@@ -9,7 +10,20 @@ export default function ProfileScreen() {
 
   const theme = useTheme();
   const user = Auth.currentUser;
+  
   const filters = Object.keys(C_Subject) as SubjectKey[];
+
+  const firestore = getFirestore(app);
+  if (user) {
+    const userRef = doc(firestore, "users", user.uid);
+
+    const unsubscribeDoc = onSnapshot(userRef, (snap) => {
+        if (snap.exists()) {
+        const data = snap.data();
+        setCheckedFilters(data.course_filters ?? {});
+      }
+      });
+    }
 
   const [checkedFilters, setCheckedFilters] = React.useState<Record<SubjectKey, boolean>>(
     () =>
@@ -20,7 +34,17 @@ export default function ProfileScreen() {
   );
 
   const toggleFilter = (key: SubjectKey) => {
-    setCheckedFilters(prev => ({ ...prev, [key]: !prev[key] }));
+    if (!user) return;
+
+    const nextFilters = {
+      ...checkedFilters,
+      [key]: !checkedFilters[key],
+    };
+
+    setCheckedFilters(nextFilters);
+
+    setDoc(doc(firestore, "users", user.uid), {course_filters: nextFilters, merge: true});
+    console.log("you have pressed the " + key + " button");
   };
 
 
@@ -83,7 +107,9 @@ export default function ProfileScreen() {
             <Chip
                 children = {item}
                 selected ={checkedFilters[item] ? true : false}
-                onPress={() => toggleFilter(item)}
+                onPress={
+                  () => toggleFilter(item)
+                }
             />
           )}
         />
@@ -120,21 +146,3 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
 });
-
-{/* 
-        {filters.map((key, index) => (
-            
-            <List.Item
-              key={key}
-              title={""}
-              left={props => (
-                <Chip
-                  children = {key}
-                  selected ={checkedFilters[key] ? true : false}
-                  onPress={() => toggleFilter(key)}
-                />
-              )}
-            /> 
-            
-        ))}
-        */}
