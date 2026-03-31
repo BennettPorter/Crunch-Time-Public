@@ -1,13 +1,13 @@
-
 import { getAuth } from "@firebase/auth";
 import { onValue, ref } from "firebase/database";
 import { doc, onSnapshot } from "firebase/firestore";
 import * as React from 'react';
 import { FlatList } from 'react-native';
 import PostCard from '../components/postcard';
-import { db } from '../Firebaseconfig';
+import { db, firestore } from '../Firebaseconfig';
 import { ReactList } from '../types';
 import AppBarWithPost from './../components/topBar';
+
 
 export class Post {
   date: string;
@@ -55,43 +55,32 @@ export class Post {
   }
 }
 
+
 export default function HomeScreen() {
-  const [post_list, setPostList] = React.useState<Record<string, any>>({});
+  const [post_list, setPostList] = React.useState<Post[]>([]);
   const [checkedFilters, setCheckedFilters] = React.useState<Record<string, boolean>>({});
 
   const auth = getAuth();
   const currentUser = auth.currentUser;
   const username = currentUser?.displayName || currentUser?.email || "Anonymous";
 
+ 
   React.useEffect(() => {
-    if (!currentUser) {
-      setCheckedFilters({});
-      return;
-    }
+    if (!currentUser) return;
 
     const userRef = doc(firestore, "users", currentUser.uid);
-    const unsubscribe = onSnapshot(
-      userRef,
-      (snap) => {
-        if (snap.exists()) {
-          console.log("Filters loaded:", snap.data()?.course_filters);
-          setCheckedFilters(snap.data()?.course_filters ?? {});
-        } else {
-          console.log("No user doc, setting empty filters");
-          setCheckedFilters({});
-        }
-      },
-      (error) => {
-        console.error("Snapshot error:", error);
+
+    const unsubscribe = onSnapshot(userRef, (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        setCheckedFilters(data.course_filters ?? {});
       }
-    );
+    });
 
-    return () => {
-      console.log("Unsubscribing from user snapshot");
-      unsubscribe();
-    };
-  }, [currentUser?.uid]);
+    return () => unsubscribe();
+  }, [currentUser]);
 
+  
   React.useEffect(() => {
     const dbRef = ref(db, "posts");
 
@@ -99,21 +88,33 @@ export default function HomeScreen() {
       const data = snapshot.val();
 
       if (!data) {
-        setPostList({});
+        setPostList([]);
         return;
       }
 
-      setPostList(data);
-      });
+    
+      const activeFilters = Object.keys(checkedFilters).filter(
+        key => checkedFilters[key]
+      );
 
-      return () => unsubscribe();
-  }, []);
-const postList = React.useMemo(() => {
-  const newPosts: Post[] = [];
+      const newPosts: Post[] = [];
 
-      Object.entries(post_list).forEach(([key, value]: [string, any]) => {
-        
+      Object.entries(data).forEach(([key, value]: any) => {
+       
         if (value.user === username) return;
+
+        
+
+        if (activeFilters.length > 0) {
+          const postFilters: string[] = value.filters || [];
+          if (value.filters === "") {
+            return;
+          }
+          // Show post if any of its filters match any checked filter
+          if (!postFilters.some(f => activeFilters.includes(f))) {
+            return;
+          }
+        }
 
         newPosts.push(new Post(
           value.date,
@@ -131,29 +132,31 @@ const postList = React.useMemo(() => {
           value.userList
         ));
       });
-    console.log("Filtered posts count:", newPosts.length, "Filters:", checkedFilters);  // Debug
-  return newPosts;
-}, [post_list, checkedFilters, username]); 
+
+      setPostList(newPosts);
+    });
+
+    return () => unsubscribe();
+  }, [checkedFilters, username]);
 
   return (
-    
-
-      <FlatList
-        data =  {postList}
-        keyExtractor={(item) => item.post_id}
-        ListHeaderComponent={<AppBarWithPost/>}
-        renderItem={({item, index}) => (
-          <PostCard
-            post={item}
-            currentUser={username}
-            setPost={(updatedPost: Post) =>
+    <FlatList
+      data={post_list}
+      keyExtractor={(item) => item.post_id}
+      ListHeaderComponent={<AppBarWithPost />}
+      renderItem={({ item, index }) => (
+        <PostCard
+          post={item}
+          currentUser={username}
+          setPost={(updatedPost: Post) =>
             setPostList(prev => {
               const newPosts = [...prev];
-              newPosts[index] = updatedPost; // replace the updated post
+              newPosts[index] = updatedPost;
               return newPosts;
-              })
-            }
-            />
-        )}/>
+            })
+          }
+        />
+      )}
+    />
   );
 }
