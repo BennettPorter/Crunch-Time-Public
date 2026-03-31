@@ -1,3 +1,9 @@
+import { C_Subject, SubjectKey } from '@/constants/filters';
+import { Auth, firestore } from '@/Firebaseconfig';
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
+import React from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { Avatar, Card, Chip, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
 import { Auth } from '@/Firebaseconfig';
 import { getAuth, signOut } from 'firebase/auth';
 import React from 'react';
@@ -5,8 +11,48 @@ import { StyleSheet, View } from 'react-native';
 import { Avatar, Button, Card, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
 
 export default function ProfileScreen() {
+  
+
   const theme = useTheme();
   const user = Auth.currentUser;
+  
+  const filters = Object.keys(C_Subject) as SubjectKey[];
+
+  React.useEffect(() => {
+    if (!user) return;
+
+    const userRef = doc(firestore, "users", user.uid);
+    const unsubscribeDoc = onSnapshot(userRef, (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        setCheckedFilters(data.course_filters ?? {});
+      }
+    });
+    return () => unsubscribeDoc();
+  });
+
+  const [checkedFilters, setCheckedFilters] = React.useState<Record<SubjectKey, boolean>>(
+    () =>
+      filters.reduce((acc, key) => {
+        acc[key] = false;
+        return acc;
+      }, {} as Record<SubjectKey, boolean>)
+  );
+
+  const toggleFilter = (key: SubjectKey) => {
+    if (!user) return;
+
+    const nextFilters = {
+      ...checkedFilters,
+      [key]: !checkedFilters[key],
+    };
+
+    setCheckedFilters(nextFilters);
+
+    setDoc(doc(firestore, "users", user.uid), {course_filters: nextFilters, merge: true});
+    console.log("you have pressed the " + key + " button");
+  };
+
 
   
 
@@ -60,6 +106,30 @@ export default function ProfileScreen() {
           />
         </Card.Content>
       </Card>
+
+      {/* Checkboxes */}
+      
+      <Card style={styles.card} mode="elevated">
+        <FlatList
+          data={filters}
+          keyExtractor={(item) => item}
+          horizontal = {true}
+          renderItem={({ item }) => (
+            <Chip
+                children = {item}
+                selected ={checkedFilters[item] ? true : false}
+                onPress={
+                  () => toggleFilter(item)
+                }
+            />
+          )}
+        />
+      </Card>
+
+    </Surface>
+
+    
+    
       </View>
       <Button onPress = {SignOut} mode = "contained" style = {styles.button}>Log Out</Button>
     </Surface>
@@ -110,6 +180,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
+});
   button: {
     marginBottom: 75,
     marginLeft: 25,
