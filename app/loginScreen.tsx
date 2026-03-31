@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
 import React, { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Button, TextInput } from "react-native-paper";
@@ -15,6 +15,7 @@ export default function LoginScreen() {
   const auth = getAuth();
 
   const login = async () => {
+
     console.log('button pressed');
     try {
         console.log(' trying to sign in');
@@ -30,12 +31,25 @@ export default function LoginScreen() {
         }
         catch (createError: any) {
             console.log('error in create user account');
+            
         }
         
     } else {
         createAlert(error.message);
+      }
     }
+
+    const user = Auth.currentUser;
+    if (user && displayName.trim() !== '') {
+    try {
+      await updateProfile(user, { displayName });
+      console.log('Profile updated with display name:', displayName);
+    } catch (profileError) {
+      console.log('Error updating profile:', profileError);
     }
+  }
+
+
   };
 
 
