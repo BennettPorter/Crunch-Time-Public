@@ -1,50 +1,27 @@
-# Welcome to your Expo app 👋
+# Welcome to CrunchTime
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Project Overview
 
-## Get started
+Our app connects like-minded students to find study sessions with others who share their motivation. Students may not be able to find others in their direct classes to study with for a multitude of reasons, or they may want to connect with students in other sections of the same class. CrunchTime provides a solution for these students, a way to search for and create study session posts with the goal of meeting up and being productive together!
 
-1. Install dependencies
+## How to Build and Run
 
-   ```bash
-   npm install
-   ```
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+Clone the Repository.
 ```bash
-npm run reset-project
+   git clone https://github.com/UML-COMP4630-LIN/project-coderepository-crunchtime.git
+```
+Install the dependencies you need via npm.
+```bash
+   npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Download the Expo Go app on your mobile device.
 
-## Learn more
+Then Run:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+   npx expo start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Once you run the comman scan the QR code that loads in the terminal and try the app!
