@@ -42,7 +42,7 @@ export default function AppBarWithPost() {
       date,
       desc,
       field,
-      filters: filters.split(",").map(f => f.trim()),
+      filters: [field.trim().toUpperCase(), ...filters.split(",").map(f => f.trim()).filter(f => f && f.toUpperCase() !== field.trim().toUpperCase())],
       level: Number(level),
       location,
       maybe: Number(maybe),
