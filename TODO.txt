@@ -3,11 +3,10 @@ Filters for course topic and level
 
 
 Home Screen:
- - Posts Generating for each user
- - post databse
+ 
  - filters for Posts
- - add post button
- - create a post Screen
+ - add live yes no maybe updates working, make sure it is live, or add a refresh button.
+
 
  Search Screen:
     Filters for the most popular majors
@@ -15,6 +14,4 @@ Home Screen:
     update the home screen from the updates
 
 profile screen:
-    - edit profile
-    - change username
-    - forgot password functionality
+   For now add logout for pre-release
