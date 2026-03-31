@@ -5,7 +5,8 @@ import { doc, onSnapshot } from "firebase/firestore";
 import * as React from 'react';
 import { FlatList } from 'react-native';
 import PostCard from '../components/postcard';
-import { db, firestore } from '../Firebaseconfig';
+import { db } from '../Firebaseconfig';
+import { ReactList } from '../types';
 import AppBarWithPost from './../components/topBar';
 
 export class Post {
@@ -21,6 +22,7 @@ export class Post {
   time: string;
   user: string;
   yes: number;
+  userList: ReactList;
 
   constructor(
     date: string,
@@ -34,7 +36,8 @@ export class Post {
     post_id: string, 
     time: string,
     user: string,
-    yes: number
+    yes: number,
+    userList: ReactList
   ) {
     this.date = date;
     this.desc = desc;
@@ -48,6 +51,7 @@ export class Post {
     this.time = time;
     this.user = user;
     this.yes = yes;
+    this.userList = userList;
   }
 }
 
@@ -111,24 +115,21 @@ const postList = React.useMemo(() => {
         
         if (value.user === username) return;
 
-        if (checkedFilters[value.field] === true) {
-          newPosts.push(
-            new Post(
-              value.date,
-              value.desc,
-              value.field,
-              value.filters,
-              value.level,
-              value.location,
-              value.maybe,
-              value.no,
-              key,
-              value.time,
-              value.user,
-              value.yes
-            )
-          );
-        }
+        newPosts.push(new Post(
+          value.date,
+          value.desc,
+          value.field,
+          value.filters,
+          value.level,
+          value.location,
+          value.maybe,
+          value.no,
+          key,
+          value.time,
+          value.user,
+          value.yes,
+          value.userList
+        ));
       });
     console.log("Filtered posts count:", newPosts.length, "Filters:", checkedFilters);  // Debug
   return newPosts;
@@ -141,15 +142,17 @@ const postList = React.useMemo(() => {
         data =  {postList}
         keyExtractor={(item) => item.post_id}
         ListHeaderComponent={<AppBarWithPost/>}
-        renderItem={({item}) => (
+        renderItem={({item, index}) => (
           <PostCard
-            field={item.field}
-            level={item.level}
-            location={item.location}
-            date={item.date}
-            time={item.time}
-            user={item.user}
-            desc={item.desc}
+            post={item}
+            currentUser={username}
+            setPost={(updatedPost: Post) =>
+            setPostList(prev => {
+              const newPosts = [...prev];
+              newPosts[index] = updatedPost; // replace the updated post
+              return newPosts;
+              })
+            }
             />
         )}/>
   );

@@ -2,7 +2,9 @@ import * as React from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { ButtonInterface } from "../types";
 
-const Button = ({text, status, href, count}:ButtonInterface) => {
+
+
+const Button = ({text, status, href, onPress, pressable}:ButtonInterface) => {
     const styles = StyleSheet.create({
         button: { padding: 10, borderRadius: 8, alignSelf: "flex-start" },
         yes: { backgroundColor: "#98b7fa", borderColor: "#0400ff" },
@@ -15,28 +17,14 @@ const Button = ({text, status, href, count}:ButtonInterface) => {
     const statusStyle =
         status === "yes" ? styles.yes : status === "no" ? styles.no : styles.maybe;
 
-    const handlePress = () => {
-        if (href) {
-            if(status == "yes"){
-                console.log("i am yes button");
-            } else if (status == "maybe") {
-                console.log("i am maybe button");
-            } else {
-                console.log("i am no button");   
-            }
-            // setCount(count + 1);
-        }
-    };
-
     return (
         <Pressable
-            onPress={handlePress}
+            onPress={onPress}
             style={[styles.button, statusStyle]}
             accessibilityRole="button"
         >
             <Text style={styles.label}>
                 {text}
-                {typeof count === "number" ? ` (${count})` : ""}
             </Text>
         </Pressable>
     )

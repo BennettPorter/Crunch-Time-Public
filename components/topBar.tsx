@@ -1,5 +1,5 @@
 import { getAuth } from "@firebase/auth";
-import { push, ref } from "firebase/database";
+import { push, ref, set } from "firebase/database";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { Appbar, Button, Divider, Modal, Portal, TextInput } from "react-native-paper";
@@ -22,11 +22,10 @@ export default function AppBarWithPost() {
   const [postId, setPostId] = useState("");
   const [time, setTime] = useState("");
   const [yes, setYes] = useState("");
+  const [userList, setUserList] = useState([]);
 
   const showModal = () => setVisible(true);
   const hideModal = () => setVisible(false);
-
-  
   
 
     
@@ -34,6 +33,10 @@ export default function AppBarWithPost() {
 
   const handlePost = async () => {
   try {
+
+    // "posts" node in realtime database
+    const newRef = push(ref(db, "posts"));
+    const newID = newRef.key;
 
     const post = {
       date,
@@ -44,14 +47,15 @@ export default function AppBarWithPost() {
       location,
       maybe: Number(maybe),
       no: Number(no),
+      postId: newID,
       time,
       user: username,
+      userList: userList,
       yes: Number(yes),
       createdAt: Date.now(),
     };
 
-    // "posts" node in realtime database
-    await push(ref(db, "posts"), post);
+    await set(newRef, post);
 
     console.log("Post uploaded to Realtime DB!");
 
@@ -68,6 +72,7 @@ export default function AppBarWithPost() {
     setNo("");
     setPostId("");
     setTime("");
+    setUserList([]);
     setYes("");
 
   } catch (error) {

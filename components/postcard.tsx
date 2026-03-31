@@ -1,9 +1,11 @@
+import { ref, update } from "firebase/database";
 import * as React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { PostCardInterface } from "../types";
+import { db } from "../Firebaseconfig";
+import { PostCardInterface, Status } from "../types";
 import Button from "./button";
 
-const PostCard = ({field, level, location, date, time, user, desc}:PostCardInterface)=>{
+const PostCard = ({post, currentUser, setPost}:PostCardInterface)=>{
     const styles = StyleSheet.create({
         card: {
             borderWidth: 3,
@@ -30,20 +32,67 @@ const PostCard = ({field, level, location, date, time, user, desc}:PostCardInter
         }
     });
 
+    const tempUserList = post.userList || [];
+
+    const updateStatus = async (currentUser: string, newStatus: Status) => {
+        let updatedList;
+
+        const existing = tempUserList.find(row => row.name === currentUser);
+
+        if (!existing) {
+            updatedList = [...tempUserList, { name: currentUser, status: newStatus }];
+        } else if (existing.status === newStatus) {
+            updatedList = tempUserList.filter(row => row.name !== currentUser);
+        } else {
+            updatedList = tempUserList.map(row =>
+            row.name === currentUser ? { ...row, status: newStatus } : row
+            );
+        }
+
+        // call setPost with the full post object, keeping other fields unchanged
+        try {
+            await update(ref(db, `posts/${post.post_id}`), {
+                userList: updatedList,
+            });
+        } catch (error) {
+            console.error("Error updating userList:", error);
+        }
+    };
+
+    const yesCount = tempUserList.filter(row => row.status === "yes").length;
+    const maybeCount = tempUserList.filter(row => row.status === "maybe").length;
+    const noCount = tempUserList.filter(row => row.status === "no").length;
+
+    var yesDisplay = "Yes " + yesCount;
+    var maybeDisplay = "Maybe " + maybeCount;
+    var noDisplay = "No " + noCount;
+
     return (
         <View style={styles.card}>
             <View style={styles.textColumn}>
                 <Text style={styles.title}>
-                    {field} {level} {location} {date} {time}
+                    {post.field} {post.level} {post.location} {post.date} {post.time}
                 </Text>
-                <Text style={styles.subtitle}>{user}</Text>
-                <Text style={styles.label}>{desc}</Text>
+                <Text style={styles.subtitle}>{post.user}</Text>
+                <Text style={styles.label}>{post.desc}</Text>
             </View>
 
             <View style={styles.buttonRow}>
-                <Button text="Yes" status="yes" href="#" count={0}/>
-                <Button text="Maybe" status="maybe" href="#" count={0}/>
-                <Button text="No" status="no" href="#" count={0}/>
+                <Button text={yesDisplay}
+                        status="yes" 
+                        href="#" 
+                        onPress={() => updateStatus(currentUser, "yes")}>
+                </Button>
+                <Button text={maybeDisplay}
+                        status="maybe" 
+                        href="#" 
+                        onPress={() => updateStatus(currentUser, "maybe")}>
+                </Button>
+                <Button text={noDisplay}
+                        status="no" 
+                        href="#" 
+                        onPress={() => updateStatus(currentUser, "no")}>
+                </Button>
             </View>
         </View>
     )

@@ -4,6 +4,11 @@ import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Avatar, Card, Chip, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
+import { Auth } from '@/Firebaseconfig';
+import { getAuth, signOut } from 'firebase/auth';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Avatar, Button, Card, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
 
 export default function ProfileScreen() {
   
@@ -49,8 +54,11 @@ export default function ProfileScreen() {
   };
 
 
+  
+
   return (
     <Surface style={styles.container}>
+      <View>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: theme.colors.primary }]}>
         <Avatar.Text
@@ -77,12 +85,14 @@ export default function ProfileScreen() {
             title="Email"
             description={user?.email ?? 'Not set'}
             left={(props) => <List.Icon {...props} icon="email-outline" />}
+            right={(props) => <Button {...props} style = {{marginLeft: 'auto'}} mode ="contained" onPress={resestEmail}> Change</Button>}
           />
           <Divider />
           <List.Item
             title="Display Name"
             description={user?.displayName ?? 'Not set'}
             left={(props) => <List.Icon {...props} icon="account-outline" />}
+            right={(props) => <Button {...props} style = {{marginLeft: 'auto'}} mode ="contained" onPress={resestEmail}> Change</Button>}           
           />
           <Divider />
           <List.Item
@@ -120,12 +130,36 @@ export default function ProfileScreen() {
 
     
     
+      </View>
+      <Button onPress = {SignOut} mode = "contained" style = {styles.button}>Log Out</Button>
+    </Surface>
+
+            
+
+
   );
+
+
+
+  
 }
+
+const resestEmail = () => {
+  console.log("changing email here lol");
+}
+
+const SignOut = async () => {
+  try {
+    await signOut(getAuth());
+  } catch (error) {
+    console.log("Error signing out:", error);
+  }
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    justifyContent: 'space-between'
   },
   header: {
     alignItems: 'center',
@@ -146,4 +180,13 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
+});
+  button: {
+    marginBottom: 75,
+    marginLeft: 25,
+    marginRight: 25,
+    backgroundColor: '#003DA5',
+    color: '#FFFFFF'
+
+  }
 });
