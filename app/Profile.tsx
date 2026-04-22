@@ -1,3 +1,4 @@
+import ChangeItem from '@/components/changeEmail';
 import { C_Subject, SubjectKey } from '@/constants/filters';
 import { Auth, firestore } from '@/Firebaseconfig';
 import { getAuth, signOut } from 'firebase/auth';
@@ -7,7 +8,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { Avatar, Button, Card, Chip, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
 
 export default function ProfileScreen() {
-  
+  const [showChangeEmail, setShowChangeEmail] = React.useState(false);
 
   const theme = useTheme();
   const user = Auth.currentUser;
@@ -50,90 +51,7 @@ export default function ProfileScreen() {
   };
 
 
-  
-
-  return (
-    <Surface style={styles.container}>
-      <View>
-        {/* Header */}
-        <View style={[styles.header, { backgroundColor: theme.colors.primary }]}> 
-          <Avatar.Text
-            size={72}
-            label={user?.displayName ? user.displayName.slice(0, 2).toUpperCase() : 'U'}
-            style={{ backgroundColor: theme.colors.primaryContainer }}
-            labelStyle={{ color: theme.colors.onPrimaryContainer }}
-          />
-          <Text variant="headlineSmall" style={[styles.name, { color: theme.colors.onPrimary }]}> 
-            {user?.displayName ?? 'User'}
-          </Text>
-          <Text variant="bodyMedium" style={{ color: theme.colors.onPrimary, opacity: 0.85 }}>
-            {user?.email ?? ''}
-          </Text>
-        </View>
-
-        {/* Info Card */}
-        <Card style={styles.card} mode="elevated">
-          <Card.Content>
-            <Text variant="titleSmall" style={[styles.sectionLabel, { color: theme.colors.primary }]}> 
-              Account
-            </Text>
-            <List.Item
-              title="Email"
-              description={user?.email ?? 'Not set'}
-              left={(props) => <List.Icon {...props} icon="email-outline" />}
-              right={(props) => <Button {...props} style = {{marginLeft: 'auto'}} mode ="contained" onPress={resestEmail}> Change</Button>}
-            />
-            <Divider />
-            <List.Item
-              title="Display Name"
-              description={user?.displayName ?? 'Not set'}
-              left={(props) => <List.Icon {...props} icon="account-outline" />}
-              right={(props) => <Button {...props} style = {{marginLeft: 'auto'}} mode ="contained" onPress={resestEmail}> Change</Button>}           
-            />
-            <Divider />
-            <List.Item
-              title="Account Created"
-              description={
-                user?.metadata?.creationTime
-                  ? new Date(user.metadata.creationTime).toLocaleDateString()
-                  : 'Unknown'
-              }
-              left={(props) => <List.Icon {...props} icon="calendar-outline" />}
-            />
-          </Card.Content>
-        </Card>
-
-        {/* Checkboxes */}
-        <Card style={styles.card} mode="elevated">
-          <FlatList
-            data={filters}
-            keyExtractor={(item) => item}
-            horizontal={true}
-            renderItem={({ item }) => (
-              <Chip
-                children={item}
-                selected={checkedFilters[item] ? true : false}
-                onPress={() => toggleFilter(item)}
-              />
-            )}
-          />
-        </Card>
-
-        <Button onPress={SignOut} mode="contained" style={styles.button}>Log Out</Button>
-      </View>
-    </Surface>
-  );
-
-
-
-  
-}
-
-const resestEmail = () => {
-  console.log("changing email here lol");
-}
-
-const SignOut = async () => {
+  const SignOut = async () => {
   try {
     await signOut(getAuth());
   } catch (error) {
@@ -173,3 +91,85 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
 });
+
+
+  
+
+  return (
+    <Surface style={styles.container}>
+      <View>
+        {/* Header */}
+        <View style={[styles.header, { backgroundColor: theme.colors.primary }]}> 
+          <Avatar.Text
+            size={72}
+            label={user?.displayName ? user.displayName.slice(0, 2).toUpperCase() : 'U'}
+            style={{ backgroundColor: theme.colors.primaryContainer }}
+            labelStyle={{ color: theme.colors.onPrimaryContainer }}
+          />
+          <Text variant="headlineSmall" style={[styles.name, { color: theme.colors.onPrimary }]}> 
+            {user?.displayName ?? 'User'}
+          </Text>
+          <Text variant="bodyMedium" style={{ color: theme.colors.onPrimary, opacity: 0.85 }}>
+            {user?.email ?? ''}
+          </Text>
+        </View>
+
+        {/* Info Card */}
+        <Card style={styles.card} mode="elevated">
+          <Card.Content>
+            <Text variant="titleSmall" style={[styles.sectionLabel, { color: theme.colors.primary }]}> 
+              Account
+            </Text>
+            <List.Item
+              title="Email"
+              description={user?.email ?? 'Not set'}
+              left={(props) => <List.Icon {...props} icon="email-outline" />}
+              right={(props) => <Button {...props} style = {{marginLeft: 'auto'}} mode ="contained" onPress={() => setShowChangeEmail(true)}> Change</Button>}
+            />
+            <Divider />
+            <List.Item
+              title="Display Name"
+              description={user?.displayName ?? 'Not set'}
+              left={(props) => <List.Icon {...props} icon="account-outline" />}
+                        
+            />
+            <Divider />
+            <List.Item
+              title="Account Created"
+              description={
+                user?.metadata?.creationTime
+                  ? new Date(user.metadata.creationTime).toLocaleDateString()
+                  : 'Unknown'
+              }
+              left={(props) => <List.Icon {...props} icon="calendar-outline" />}
+            />
+          </Card.Content>
+        </Card>
+
+        {/* Checkboxes */}
+        <Card style={styles.card} mode="elevated">
+          <FlatList
+            data={filters}
+            keyExtractor={(item) => item}
+            horizontal={true}
+            renderItem={({ item }) => (
+              <Chip
+                children={item}
+                selected={checkedFilters[item] ? true : false}
+                onPress={() => toggleFilter(item)}
+              />
+            )}
+          />
+        </Card>
+
+        <Button onPress={SignOut} mode="contained" style={styles.button}>Log Out</Button>
+      </View>
+      <ChangeItem
+  title="New Email"
+  buttonText="Update Email"
+  visible={showChangeEmail}
+  onClose={() => setShowChangeEmail(false)}
+/>
+    </Surface>
+  );
+}
