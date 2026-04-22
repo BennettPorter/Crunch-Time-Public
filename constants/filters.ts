@@ -16,6 +16,10 @@ export enum C_Subject {
 
 export interface C_Filters {
     subjects: C_Subject[];
+    dateRange?: {
+        startDate?: Date;
+        endDate?: Date;
+    };
 }
 
 export const Courses = {

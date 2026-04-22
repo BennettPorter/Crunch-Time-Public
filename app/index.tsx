@@ -86,10 +86,32 @@ export class Post {
 export default function HomeScreen() {
   const [post_list, setPostList] = React.useState<Post[]>([]);
   const [checkedFilters, setCheckedFilters] = React.useState<Record<string, boolean>>({});
+  const [filterDate, setFilterDate] = React.useState<number | undefined>(undefined);
+  const [levelFilters, setLevelFilters] = React.useState<Record<string, boolean>>({
+    "1000-2000": false,
+    "2000-3000": false,
+    "3000-4000": false,
+    "4000-5000": false,
+  });
 
   const auth = getAuth();
   const currentUser = auth.currentUser;
   const username = currentUser?.displayName || currentUser?.email || "Anonymous";
+
+  const isLevelInRange = (level: number, range: string): boolean => {
+    const [min, max] = range.split('-').map(Number);
+    return level >= min && level < max;
+  };
+
+  const checkLevelFilter = (level: number): boolean => {
+    const activeLevelFilters = Object.keys(levelFilters).filter(
+      key => levelFilters[key]
+    );
+    
+    if (activeLevelFilters.length === 0) return true;
+    
+    return activeLevelFilters.some(range => isLevelInRange(level, range));
+  };
 
  
   React.useEffect(() => {
@@ -101,6 +123,18 @@ export default function HomeScreen() {
       if (snap.exists()) {
         const data = snap.data();
         setCheckedFilters(data.course_filters ?? {});
+        
+        // Fetch date filter (timestamp or undefined)
+        if (data.date_filter) {
+          setFilterDate(data.date_filter);
+        } else {
+          setFilterDate(undefined);
+        }
+
+        // Fetch level filters
+        if (data.level_filters) {
+          setLevelFilters(data.level_filters);
+        }
       }
     });
 
@@ -143,6 +177,23 @@ export default function HomeScreen() {
           }
         }
 
+        
+        if (filterDate) {
+          const filterDateString = new Date(filterDate).toLocaleDateString("en-US", {
+            month: "2-digit",
+            day: "2-digit",
+            year: "numeric",
+          });
+          if (value.date !== filterDateString) {
+            return;
+          }
+        }
+
+        // Apply level filtering
+        if (!checkLevelFilter(value.level)) {
+          return;
+        }
+
         newPosts.push(new Post(
           value.date,
           value.desc,
@@ -164,7 +215,7 @@ export default function HomeScreen() {
     });
 
     return () => unsubscribe();
-  }, [checkedFilters, username]);
+  }, [checkedFilters, filterDate, levelFilters, username]);
 
   return (
     <FlatList
