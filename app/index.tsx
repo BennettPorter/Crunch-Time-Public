@@ -86,6 +86,7 @@ export class Post {
 export default function HomeScreen() {
   const [post_list, setPostList] = React.useState<Post[]>([]);
   const [checkedFilters, setCheckedFilters] = React.useState<Record<string, boolean>>({});
+  const [filterDate, setFilterDate] = React.useState<number | undefined>(undefined);
 
   const auth = getAuth();
   const currentUser = auth.currentUser;
@@ -101,6 +102,13 @@ export default function HomeScreen() {
       if (snap.exists()) {
         const data = snap.data();
         setCheckedFilters(data.course_filters ?? {});
+        
+        // Fetch date filter (timestamp or undefined)
+        if (data.date_filter) {
+          setFilterDate(data.date_filter);
+        } else {
+          setFilterDate(undefined);
+        }
       }
     });
 
@@ -143,6 +151,18 @@ export default function HomeScreen() {
           }
         }
 
+        // Apply date filtering
+        if (filterDate) {
+          const filterDateString = new Date(filterDate).toLocaleDateString("en-US", {
+            month: "2-digit",
+            day: "2-digit",
+            year: "numeric",
+          });
+          if (value.date !== filterDateString) {
+            return;
+          }
+        }
+
         newPosts.push(new Post(
           value.date,
           value.desc,
@@ -164,7 +184,7 @@ export default function HomeScreen() {
     });
 
     return () => unsubscribe();
-  }, [checkedFilters, username]);
+  }, [checkedFilters, filterDate, username]);
 
   return (
     <FlatList
