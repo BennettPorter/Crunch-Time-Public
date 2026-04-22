@@ -5,6 +5,7 @@ import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Button, Chip, TextInput, useTheme } from 'react-native-paper';
 import { DatePickerModal } from 'react-native-paper-dates';
+import { Dropdown } from 'react-native-paper-dropdown';
 
 export default function SearchScreen() {
    const theme = useTheme();
@@ -36,13 +37,18 @@ export default function SearchScreen() {
    const [filterDate, setFilterDate] = React.useState<Date | undefined>(undefined);
    const [openDate, setOpenDate] = React.useState(false);
    const [levelFilters, setLevelFilters] = React.useState<Record<string, boolean>>({
-     "1000-2000": false,
-     "2000-3000": false,
-     "3000-4000": false,
-     "4000-5000": false,
-   });
+  "1000-2000": false,
+  "2000-3000": false,
+  "3000-4000": false,
+  "4000-5000": false,
+});
 
-   const levelRanges = ["1000-2000", "2000-3000", "3000-4000", "4000-5000"];
+   const levelRangeOptions = [
+     { label: '1000-2000', value: '1000-2000' },
+     { label: '2000-3000', value: '2000-3000' },
+     { label: '3000-4000', value: '3000-4000' },
+     { label: '4000-5000', value: '4000-5000' },
+   ];
 
    React.useEffect(() => {
      if (!user) return;
@@ -84,12 +90,15 @@ export default function SearchScreen() {
      setDoc(doc(firestore, "users", user.uid), { date_filter: timestamp }, { merge: true });
    };
 
-   const toggleLevelFilter = (range: string) => {
+   const selectLevelFilter = (range: string) => {
      if (!user) return;
 
      const nextLevelFilters = {
-       ...levelFilters,
-       [range]: !levelFilters[range],
+       "1000-2000": false,
+       "2000-3000": false,
+       "3000-4000": false,
+       "4000-5000": false,
+       [range]: true,
      };
 
      setLevelFilters(nextLevelFilters);
@@ -129,24 +138,17 @@ export default function SearchScreen() {
               </View>
 
               <View style={styles.levelFilterContainer}>
-                <TextInput
-                  label="Level Range"
-                  value=""
-                  editable={false}
-                  style={{ marginBottom: 10 }}
-                />
-                <View style={styles.chipRow}>
-                  {levelRanges.map((range) => (
-                    <Chip
-                      key={range}
-                      style={styles.levelChip}
-                      selected={levelFilters[range] ? true : false}
-                      onPress={() => toggleLevelFilter(range)}
-                    >
-                      {range}
-                    </Chip>
-                  ))}
-                </View>
+                  <Dropdown
+                    label="Level Range"
+                    placeholder="Select Level Range"
+                    options={levelRangeOptions}
+                    value={Object.keys(levelFilters).find(key => levelFilters[key]) || ""}
+                    onSelect={(value) => {
+                      if (value) {
+                        selectLevelFilter(value);
+                      }
+                    }}
+                  />
               </View>
 
               <FlatList
@@ -217,13 +219,5 @@ const styles = StyleSheet.create({
   levelFilterContainer: {
     width: '100%',
     marginBottom: 20,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
-  levelChip: {
-    margin: 4,
   },
 });
