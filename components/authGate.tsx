@@ -2,6 +2,7 @@ import HomeScreen from "@/app/index";
 import LoginScreen from "@/app/loginScreen";
 import ProfileScreen from "@/app/Profile";
 import SearchScreen from "@/app/Search";
+import SignUpScreen from "@/app/signUpScreen";
 import { Auth } from "@/Firebaseconfig";
 import { onAuthStateChanged, User } from "firebase/auth";
 import React, { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import { umlTheme } from "./colorTheme";
 export default function AuthGate () {
     
     const [index, setIndex] = useState(0);
+    const [authScreen, setAuthScreen] = useState<"login" | "signup">("login");
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
 
@@ -64,7 +66,11 @@ export default function AuthGate () {
           <ActivityIndicator size="large" />
         </View>
       ) : !user ? (
-        <LoginScreen />
+        authScreen === "login" ? (
+          <LoginScreen onSwitchToSignUp={() => setAuthScreen("signup")} />
+        ) : (
+          <SignUpScreen onSwitchToLogin={() => setAuthScreen("login")} />
+        )
       ) : (
         <BottomNavigation
           navigationState={{ index, routes }}
