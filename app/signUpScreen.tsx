@@ -5,7 +5,7 @@ import { Button, TextInput } from "react-native-paper";
 import { Auth } from "../Firebaseconfig";
 
 type SignUpScreenProps = {
-  onSwitchToLogin: () => void;
+  onSwitchToLogin?: () => void;
 };
 
 export default function SignUpScreen({ onSwitchToLogin }: SignUpScreenProps) {
@@ -44,7 +44,7 @@ export default function SignUpScreen({ onSwitchToLogin }: SignUpScreenProps) {
       <Button mode="contained" onPress={signUp}>
         Sign Up
       </Button>
-      <Button mode="text" onPress={onSwitchToLogin}>
+      <Button mode="text" onPress={() => onSwitchToLogin?.()}>
         Already have an account? Login
       </Button>
     </View>
