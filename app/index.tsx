@@ -162,7 +162,7 @@ export default function HomeScreen() {
 
       Object.entries(data).forEach(([key, value]: any) => {
        
-       //if (value.user === username) return;
+       if (value.user === username) return;
 
         
 

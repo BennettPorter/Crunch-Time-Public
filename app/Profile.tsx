@@ -1,24 +1,77 @@
 import ChangeItem from '@/components/changeEmail';
 import { C_Subject, SubjectKey } from '@/constants/filters';
-import { Auth, firestore } from '@/Firebaseconfig';
+import { db, firestore } from '@/Firebaseconfig';
 import { getAuth, signOut } from 'firebase/auth';
+import { onValue, ref } from "firebase/database";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Avatar, Button, Card, Chip, Divider, List, Surface, Text, useTheme } from 'react-native-paper';
+import SelfCard from '../components/selfcard';
+import { ReactList } from '../types';
+
 
 export default function ProfileScreen() {
   const [showChangeEmail, setShowChangeEmail] = React.useState(false);
+  const [post_list, setPostList] = React.useState<Post[]>([]);
 
   const theme = useTheme();
-  const user = Auth.currentUser;
   
-   const filters = Object.keys(C_Subject) as SubjectKey[];
+  const filters = Object.keys(C_Subject) as SubjectKey[];
+  const auth = getAuth();
+  const currentUser = auth.currentUser;
+  const username = currentUser?.displayName || currentUser?.email || "Anonymous";
+
+  class Post {
+    date: string;
+    desc: string;
+    field: string;
+    filters: string[];
+    level: number;
+    location: string;
+    maybe: number;
+    no: number;
+    post_id: string; 
+    time: string;
+    user: string;
+    yes: number;
+    userList: ReactList;
+  
+    constructor(
+      date: string,
+      desc: string,
+      field: string,
+      filters: string[],
+      level: number,
+      location: string,
+      maybe: number,
+      no: number,
+      post_id: string, 
+      time: string,
+      user: string,
+      yes: number,
+      userList: ReactList
+    ) {
+      this.date = date;
+      this.desc = desc;
+      this.field = field;
+      this.filters = filters;
+      this.level = level;
+      this.location = location;
+      this.maybe = maybe;
+      this.no = no;
+      this.post_id = post_id;
+      this.time = time;
+      this.user = user;
+      this.yes = yes;
+      this.userList = userList;
+    }
+  }
 
   React.useEffect(() => {
-    if (!user) return;
+    if (!currentUser) return;
 
-    const userRef = doc(firestore, "users", user.uid);
+    const userRef = doc(firestore, "users", currentUser.uid);
     const unsubscribeDoc = onSnapshot(userRef, (snap) => {
       if (snap.exists()) {
         const data = snap.data();
@@ -37,7 +90,7 @@ export default function ProfileScreen() {
   );
 
   const toggleFilter = (key: SubjectKey) => {
-    if (!user) return;
+    if (!currentUser) return;
 
     const nextFilters = {
       ...checkedFilters,
@@ -46,7 +99,7 @@ export default function ProfileScreen() {
 
     setCheckedFilters(nextFilters);
 
-    setDoc(doc(firestore, "users", user.uid), {course_filters: nextFilters}, { merge: true });
+    setDoc(doc(firestore, "users", currentUser.uid), {course_filters: nextFilters}, { merge: true });
     console.log("you have pressed the " + key + " button");
   };
 
@@ -66,8 +119,8 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    paddingVertical: 75,
-    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
     gap: 8,
   },
   name: {
@@ -75,7 +128,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   card: {
-    margin: 16,
+    margin: 8,
   },
   sectionLabel: {
     fontWeight: '600',
@@ -84,7 +137,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   button: {
-    marginBottom: 75,
+    marginBottom: 5,
     marginLeft: 25,
     marginRight: 25,
     backgroundColor: '#003DA5',
@@ -92,6 +145,51 @@ const styles = StyleSheet.create({
   },
 });
 
+
+React.useEffect(() => {
+    const dbRef = ref(db, "posts");
+
+    const unsubscribe = onValue(dbRef, (snapshot) => {
+      const data = snapshot.val();
+
+      if (!data) {
+        setPostList([]);
+        return;
+      }
+
+    
+      const activeFilters = Object.keys(checkedFilters).filter(
+        key => checkedFilters[key]
+      );
+
+      const newPosts: Post[] = [];
+
+      Object.entries(data).forEach(([key, value]: any) => {
+       
+       if (value.user !== username) return;
+
+        newPosts.push(new Post(
+          value.date,
+          value.desc,
+          value.field,
+          value.filters,
+          value.level,
+          value.location,
+          value.maybe,
+          value.no,
+          key,
+          value.time,
+          value.user,
+          value.yes,
+          value.userList
+        ));
+      });
+
+      setPostList(newPosts);
+    });
+
+    return () => unsubscribe();
+  }, [checkedFilters, username]);
 
   
 
@@ -102,15 +200,15 @@ const styles = StyleSheet.create({
         <View style={[styles.header, { backgroundColor: theme.colors.primary }]}> 
           <Avatar.Text
             size={72}
-            label={user?.displayName ? user.displayName.slice(0, 2).toUpperCase() : 'U'}
+            label={currentUser?.displayName ? currentUser.displayName.slice(0, 2).toUpperCase() : 'U'}
             style={{ backgroundColor: theme.colors.primaryContainer }}
             labelStyle={{ color: theme.colors.onPrimaryContainer }}
           />
           <Text variant="headlineSmall" style={[styles.name, { color: theme.colors.onPrimary }]}> 
-            {user?.displayName ?? 'User'}
+            {currentUser?.displayName ?? 'User'}
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onPrimary, opacity: 0.85 }}>
-            {user?.email ?? ''}
+            {currentUser?.email ?? ''}
           </Text>
         </View>
 
@@ -122,14 +220,14 @@ const styles = StyleSheet.create({
             </Text>
             <List.Item
               title="Email"
-              description={user?.email ?? 'Not set'}
+              description={currentUser?.email ?? 'Not set'}
               left={(props) => <List.Icon {...props} icon="email-outline" />}
               right={(props) => <Button {...props} style = {{marginLeft: 'auto'}} mode ="contained" onPress={() => setShowChangeEmail(true)}> Change</Button>}
             />
             <Divider />
             <List.Item
               title="Display Name"
-              description={user?.displayName ?? 'Not set'}
+              description={currentUser?.displayName ?? 'Not set'}
               left={(props) => <List.Icon {...props} icon="account-outline" />}
                         
             />
@@ -137,8 +235,8 @@ const styles = StyleSheet.create({
             <List.Item
               title="Account Created"
               description={
-                user?.metadata?.creationTime
-                  ? new Date(user.metadata.creationTime).toLocaleDateString()
+                currentUser?.metadata?.creationTime
+                  ? new Date(currentUser.metadata.creationTime).toLocaleDateString()
                   : 'Unknown'
               }
               left={(props) => <List.Icon {...props} icon="calendar-outline" />}
@@ -163,6 +261,28 @@ const styles = StyleSheet.create({
         </Card>
 
         <Button onPress={SignOut} mode="contained" style={styles.button}>Log Out</Button>
+
+        <Text style={{ marginLeft: 10}}>
+          Your Posts
+        </Text>
+        <FlatList
+        horizontal={true}
+        data={post_list}
+        keyExtractor={(item) => item.post_id}
+        renderItem={({ item, index }) => (
+          <SelfCard
+            post={item}
+            currentUser={username}
+            setPost={(updatedPost: Post) =>
+              setPostList(prev => {
+                const newPosts = [...prev];
+                newPosts[index] = updatedPost;
+                return newPosts;
+              })
+            }
+          />
+        )}
+      />
       </View>
       <ChangeItem
   title="New Email"

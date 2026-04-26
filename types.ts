@@ -1,6 +1,6 @@
 import { Post } from "./app/index";
 
-export type Status = "yes" | "maybe" | "no"
+export type Status = "yes" | "maybe" | "no" | "delete"
 
 export type ReactRow = {name: string; status: Status};
 
@@ -12,6 +12,7 @@ export interface ButtonInterface {
     href: string;
     onPress: () => void;
     pressable?: boolean;
+    disabled: boolean;
 }
 
 export interface PostCardInterface {

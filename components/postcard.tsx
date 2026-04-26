@@ -81,16 +81,19 @@ const PostCard = ({post, currentUser, setPost}:PostCardInterface)=>{
                 <Button text={yesDisplay}
                         status="yes" 
                         href="#" 
+                        disabled={false}
                         onPress={() => updateStatus(currentUser, "yes")}>
                 </Button>
                 <Button text={maybeDisplay}
                         status="maybe" 
                         href="#" 
+                        disabled={false}
                         onPress={() => updateStatus(currentUser, "maybe")}>
                 </Button>
                 <Button text={noDisplay}
                         status="no" 
                         href="#" 
+                        disabled={false}
                         onPress={() => updateStatus(currentUser, "no")}>
                 </Button>
             </View>
