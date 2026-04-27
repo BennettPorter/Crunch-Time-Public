@@ -1,6 +1,6 @@
 import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, Image, StyleSheet, View } from "react-native";
 import { Button, TextInput } from "react-native-paper";
 import { Auth } from "../Firebaseconfig";
 
@@ -31,6 +31,7 @@ export default function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
 
   return (
     <View style={styles.container}>
+      <Image source={require("../assets/images/crunchtime-logo.png")} style={styles.logo} />
       <TextInput placeholder="Email" onChangeText={setEmail} autoCapitalize="none" />
       <TextInput placeholder="Password" onChangeText={setPassword} secureTextEntry />
       <Button mode="contained" onPress={login}>
@@ -49,5 +50,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 20,
     gap: 12,
+  },
+  logo: {
+    width: 280,
+    height: 180,
+    resizeMode: "contain",
+    alignSelf: "center",
+    marginBottom: 8,
   },
 });
